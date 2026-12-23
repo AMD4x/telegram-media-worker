@@ -1266,7 +1266,15 @@ jobs:
                   return 1
 
               cookie_jar = http.cookiejar.CookieJar()
-              opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
+              handlers = [urllib.request.HTTPCookieProcessor(cookie_jar)]
+              # Keep old worker images usable while the new image is building.
+              try:
+                  from tls_recovery import resolver_handlers
+              except ImportError:
+                  pass
+              else:
+                  handlers.extend(resolver_handlers())
+              opener = urllib.request.build_opener(*handlers)
               queue = collections.deque([("GET", source_url, None, initial_referer, 0)])
               visited = set()
               request_count = 0
@@ -1331,6 +1339,40 @@ jobs:
             return 1
           }
 
+          # Preserve curl success behavior and options. Only the specific
+          # missing-issuer failure can invoke the bounded TLS recovery helper.
+          document_curl() {
+            local mode="$1"
+            local recovery_headers="$2"
+            local recovery_output="$3"
+            shift 3
+            local error_file rc
+            if ! error_file="$(mktemp)"; then
+              curl "$@"
+              return $?
+            fi
+            if curl "$@" 2> "$error_file"; then
+              cat "$error_file" >&2
+              rm -f "$error_file"
+              return 0
+            else
+              rc=$?
+            fi
+            cat "$error_file" >&2
+            if [ "$rc" -eq 60 ] && grep -Eiq 'unable to get local issuer certificate|unable to verify (the )?first certificate' "$error_file"; then
+              if python3 -c 'import tls_recovery' >/dev/null 2>&1; then
+                echo "TLS_CHAIN_RECOVERY=attempt" >&2
+                if python3 -m tls_recovery "$mode" "$SOURCE_URL" "$REFERER_URL" "$recovery_headers" "$recovery_output"; then
+                  echo "TLS_CHAIN_RETRY=success" >&2
+                  rm -f "$error_file"
+                  return 0
+                fi
+              fi
+            fi
+            rm -f "$error_file"
+            return "$rc"
+          }
+
           try_direct_document_download() {
             set +e
 
@@ -1362,7 +1404,7 @@ jobs:
 
             progress_stage "direct_document_probe" "30" "Checking" "Checking_direct_file_link"
 
-            if curl -fsSLI \
+            if document_curl head "$header_file" "$output_file" -fsSLI \
               --connect-timeout 20 \
               --max-time 60 \
               --max-redirs 10 \
@@ -1390,7 +1432,7 @@ jobs:
 
             progress_stage "downloading" "40" "Downloading" "Downloading_document"
 
-            if ! curl -sS -fL \
+            if ! document_curl get "$header_file" "$output_file" -sS -fL \
               --connect-timeout 20 \
               --max-time 21600 \
               --max-redirs 10 \

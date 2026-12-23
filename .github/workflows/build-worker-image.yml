@@ -21,6 +21,7 @@ on:
       - main
     paths:
       - Dockerfile
+      - scripts/network/**
       - .github/workflows/build-worker-image.yml
 
 permissions:
@@ -250,7 +251,7 @@ jobs:
 
           if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
             SHOULD_BUILD=1
-            REASONS+=("Dockerfile or build workflow changed")
+            REASONS+=("Dockerfile, network helper, or build workflow changed")
           fi
 
           if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "${SCHEDULE_EXPR}" = "${MONTHLY_FORCE_CRON}" ]; then

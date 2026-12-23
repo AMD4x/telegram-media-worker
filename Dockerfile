@@ -35,6 +35,7 @@ RUN apt-get update \
         curl \
         ffmpeg \
         libssl3 \
+        openssl \
         libstdc++6 \
         unzip \
         zlib1g \
@@ -45,11 +46,17 @@ COPY --from=telegram_bot_api_builder /usr/local/bin/telegram-bot-api /usr/local/
 RUN curl -fsSL https://deno.land/install.sh | sh
 
 RUN python3 -m pip install --upgrade pip \
-    && python3 -m pip install --upgrade --pre "yt-dlp[default,curl-cffi]"
+    && python3 -m pip install --upgrade --pre "yt-dlp[default,curl-cffi]" \
+    && python3 -m pip install "cryptography>=40"
+
+COPY scripts/network/tls_recovery.py /usr/local/lib/python3.12/site-packages/tls_recovery.py
+COPY scripts/network/test_tls_recovery.py /tmp/test_tls_recovery.py
 
 RUN python3 -m yt_dlp --version \
     && deno --version \
     && ffmpeg -version | head -n 1 \
-    && test -x /usr/local/bin/telegram-bot-api
+    && test -x /usr/local/bin/telegram-bot-api \
+    && python3 /tmp/test_tls_recovery.py \
+    && rm -f /tmp/test_tls_recovery.py
 
 WORKDIR /work
