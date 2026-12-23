@@ -4,7 +4,6 @@ All notable changes to this repository can be documented in this file.
 
 The format loosely follows "Keep a Changelog" style, with simple sections for Added, Changed, Fixed, and Security.
 
-
 ## [Unreleased]
 
 ## [v1.7.0] — 2026-12-23
@@ -73,7 +72,7 @@ The format loosely follows "Keep a Changelog" style, with simple sections for Ad
 
 ### Added
 
-- Documented Package Inspector / Repacker as the main v1.4.0 feature set: inspect a package-like source, return an encrypted manifest to the bot, browse items, select files, rename files or folders, and repack the final selection into a Telegram ZIP document.
+- Added the Package Inspector / Repacker workflow family and supporting scripts to inspect a package-like source, return an encrypted manifest to the bot, browse and select items, rename files or folders, and repack the final selection into a Telegram ZIP document.
 - Added Package Inspector / Repacker references to the README, bot usage guide, workflow reference, architecture notes, supported-platforms guide, troubleshooting guide, scripts guide, and secrets documentation.
 - Added package workflow dispatch examples under `examples/package-inspect.json` and `examples/package-repack.json`.
 - Documented Package Browser ordering as part of the Package Inspector / Repacker bot UI: the most recently renamed item stays at the top of the current list, older renamed items follow, and unchanged items remain below.
@@ -86,9 +85,48 @@ The format loosely follows "Keep a Changelog" style, with simple sections for Ad
 
 ### Notes
 
-- This release documents the Package Inspector / Repacker workflow family and the bot-side Package Browser behavior around it.
-- No workflow runtime behavior was changed in this documentation package.
 - Rename ordering is bot-side UI state only; `package-repack.yml` still receives only selected indexes and the final `rename_map_json`.
+
+## [v1.3.0] — 2026-05-03
+
+### Added
+
+- Added `video-compress.yml` and `scripts/video_compress/video_compress_worker.py` for remote video compression and Telegram delivery as a video, a document, or a ZIP-wrapped document.
+- Added automatic timestamped filenames, optional custom output names, and Telegram progress updates.
+- Added `docs/video-compress.md` with manual run and bot-side dispatch examples.
+
+### Notes
+
+- `compression_level` ranges from `1` (lightest compression) to `100` (strongest); higher values mean stronger compression, not higher quality.
+
+## [v1.2.0] — 2026-05-01
+
+### Added
+
+- Added AMD4x Merge, an optional Windows Explorer helper for joining downloaded split files by right-clicking the first `.part001` or `.001` part.
+- Added registry files for installing and removing the helper, and documented it in the README and user guides.
+
+### Notes
+
+- The helper runs locally on the user's PC to restore split parts. It does not change GitHub Actions workflows, Telegram upload behavior, secrets, runtime logic, or workflow inputs.
+
+## [v1.1.1] — 2026-05-01
+
+### Fixed
+
+- Fixed delivery of selected torrent files after bot dispatch, routed eligible small documents through Telegram's public Bot API, and handled Unicode filenames safely during upload.
+- Fixed split-document delivery and retained the final Telegram progress message as a completion summary.
+
+### Changed
+
+- Documented how to rejoin ordered `.part001` chunks on Windows, Linux, and macOS. Split parts are raw file data, not archives.
+
+## [v1.1.0] — 2026-05-01
+
+### Added
+
+- Added a controlled torrent-to-Telegram document workflow for magnet links and direct `.torrent` URLs, with file listing grouped by folder, selected indexes or ranges, and all-file mode.
+- Added Telegram Local Bot API delivery and automatic splitting for oversized documents.
 
 ## [v1.0.0] — 2026-05-01
 
@@ -108,20 +146,3 @@ The format loosely follows "Keep a Changelog" style, with simple sections for Ad
 ### Security
 
 - Added guidance for handling Telegram tokens, Telegram API credentials, cookies, private URLs, and sanitized logs.
-
-## [Unreleased]
-
-### Added
-
-- Added AMD4x Merge as an optional Windows Explorer helper for joining downloaded split parts.
-- Added `video-compress.yml` for remote video compression with `video`, `document`, and `zip` Telegram output modes.
-- Added `scripts/video_compress/video_compress_worker.py` as an isolated worker for compression, naming, progress updates, and Telegram delivery.
-- Added `docs/video-compress.md` with manual and bot-side usage examples.
-- Added AMD4x Merge documentation under `tools/windows/amd4x-merge/`.
-- Documented AMD4x Merge in the main README, bot usage guide, workflow reference, supported-platforms guide, and troubleshooting guide.
-
-### Notes
-
-- `video-compress.yml` uses `compression_level` as compression strength, not quality.
-- AMD4x Merge is a user-side Windows restore helper only.
-- No GitHub Actions workflow behavior, Telegram upload behavior, secrets, runtime logic, or workflow inputs were changed.

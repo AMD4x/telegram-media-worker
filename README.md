@@ -4,6 +4,8 @@ GitHub Actions powered remote media worker for Telegram bots — download media,
 
 This repository runs temporary media jobs on GitHub-hosted runners, prepares the final media when needed, and sends the result to Telegram. It is designed for Telegram bots that need remote downloading, media conversion, document delivery, progress updates, or large-file upload behavior without keeping a permanent server online.
 
+See the [changelog](CHANGELOG.md) for the history of changes and [GitHub Releases](https://github.com/AMD4x/telegram-media-worker/releases) for published versions.
+
 ## What it does
 
 - Downloads media or direct file URLs through GitHub Actions.
@@ -59,24 +61,13 @@ It is also useful in public-interest and censorship-resilience contexts, where u
 | Magnet links or direct `.torrent` files | `torrent-document-local-api.yml` with `file_mode=list`, then `file_mode=selected` or `file_mode=all` |
 | Archive/direct file/torrent source that should be inspected before repacking | `package-inspect.yml`, then `package-repack.yml` with selected indexes and optional rename map |
 
+## Audio Media Worker
 
-## Security update in v1.6.0
-
-`v1.6.0` hardens GitHub Actions log handling for bot-dispatched jobs. Sensitive dispatch inputs are loaded inside the runtime step from the GitHub event payload and masked before use, instead of being passed through Actions `env:` blocks or workflow titles. This protects original media URLs, requested output filenames, progress identifiers, package rename maps, and opaque `dispatch_key` values while keeping the existing public workflow input names.
-
-This release also improves Package Inspector metadata fetching for magnet links used by Package Browser / Repacker flows.
-
-## Audio Media Worker in v1.5.0
-
-`v1.5.0` adds `audio-media.yml`, a standalone workflow for audio extraction and conversion. It can process direct audio links, supported media URLs, and video URLs that should be delivered as audio.
-
-The worker supports `mp3`, `m4a`, `raw`, and Telegram `voice` output. For platforms that do not provide a direct audio stream, such as Spotify, it can build a metadata-based search query and resolve an equivalent public audio source before sending the final result to Telegram.
+The standalone `audio-media.yml` workflow extracts audio from direct audio links and supported media or video URLs. It sends `mp3`, `m4a`, or `raw` audio, or a Telegram `voice` message. When a platform such as Spotify does not expose a direct audio stream, the worker can use track metadata to search for a matching public audio source.
 
 See [`docs/audio-media-worker.md`](docs/audio-media-worker.md) for the workflow details.
 
-## Package Inspector / Repacker in v1.4.0
-
-`v1.4.0` is centered on the Package Inspector / Repacker workflow family.
+## Package Inspector / Repacker
 
 The intended bot-side flow is:
 
@@ -152,6 +143,7 @@ See:
 ## Important capability rules
 
 - `remote-media.yml` is currently the only workflow with real `document_mode` support.
+- For direct HTTPS document downloads and intermediate download pages, `remote-media.yml` can recover missing intermediate certificates on a best-effort basis without disabling certificate or hostname verification. Recovery does not override custom curl trust or proxy settings.
 - `video-compress.yml` has its own `send_as` modes: `video`, `document`, and `zip`; it does not use `document_mode`.
 - `audio-media.yml` is audio-only. It can convert supported video URLs into audio output, but it does not send playable Telegram video.
 - Dedicated platform workflows always send videos through `sendVideo`.
@@ -196,7 +188,7 @@ Never put bot tokens, cookies, private URLs, personal media links, chat IDs, mes
 
 The workflows mask sensitive inputs where possible, but masking is not a substitute for careful log handling. Treat raw workflow logs as private.
 
-Sensitive workflow inputs such as source URLs, output filenames, progress IDs, rename maps, and `dispatch_key` should not be reintroduced into Actions `env:` blocks, run names, job outputs, debug output, or public examples. The workflows load these values after the job starts and mask them before use.
+Sensitive workflow inputs such as source URLs, output filenames, progress IDs, rename maps, and `dispatch_key` should not be reintroduced into Actions `env:` blocks, run names, job outputs, debug output, or public examples. The workflows read these values from the GitHub event payload (`GITHUB_EVENT_PATH`) after the job starts and mask them before use, while keeping the existing public workflow input names.
 
 ## Project status
 
