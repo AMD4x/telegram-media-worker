@@ -21,7 +21,7 @@ This repository runs temporary media jobs on GitHub-hosted runners, prepares the
 - Supports audio extraction through `audio-media.yml`, including video-to-audio conversion and music-link fallback for platforms such as Spotify and SoundCloud.
 - Supports Package Inspector / Repacker flows for inspecting archives, direct files, torrents, magnets, directory listings, and URL lists, then repacking selected items into a ZIP.
 - Documents the Package Inspector / Repacker bot flow, including encrypted manifest handoff, Package Browser selection, file and folder rename actions, newest-renamed-first ordering, and final ZIP repacking.
-- Includes an optional Windows Explorer helper, AMD4x Merge, for joining downloaded split parts from the right-click menu.
+- Includes an optional Windows Explorer helper, Ahmed Merge, for joining downloaded split parts in numeric order from the right-click menu. It checks for gaps and can recognize missing extensions from file signatures.
 
 ## Why this exists
 
@@ -47,7 +47,7 @@ It is also useful in public-interest and censorship-resilience contexts, where u
 | Source URL / requested output | Recommended workflow |
 |---|---|
 | Direct downloadable file to Telegram as a document | `remote-media.yml` with `send_as=document` |
-| Any URL that should be zipped before sending | `remote-media.yml` with `send_as=document` and `document_mode=zip`; oversized ZIP output may be restored on Windows with AMD4x Merge |
+| Any URL that should be zipped before sending | `remote-media.yml` with `send_as=document` and `document_mode=zip`; oversized ZIP output may be restored on Windows with Ahmed Merge |
 | Generic platform video | `remote-media.yml` with `send_as=video` |
 | Compress any supported video remotely | `video-compress.yml` with `compression_level` and `send_as` |
 | Extract audio from a video URL | `audio-media.yml` with `audio_format=mp3`, `m4a`, `raw`, or `voice` |
@@ -158,13 +158,13 @@ See:
 - In dedicated platform workflows, `send_as` and `output_filename` are compatibility inputs only and are not used to change behavior.
 - Large uploads require `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` because the worker must start Telegram Local Bot API.
 - Direct public Bot API uploads are used for smaller files where possible.
-- The generic workflow can create ZIP documents and split oversized ZIPs into Telegram-safe `.001`, `.002`, etc. parts. Windows users can join these parts with [`tools/windows/amd4x-merge`](tools/windows/amd4x-merge).
+- The generic workflow can create ZIP documents and split oversized ZIPs into Telegram-safe `.001`, `.002`, etc. parts. Windows users can join these parts with [`tools/windows/ahmed-merge`](tools/windows/ahmed-merge).
 - `torrent-document-local-api.yml` is document-only and uses `torrent_url` instead of `media_url`.
 - Torrent workflows should normally be used as an admin-oriented path: run `list` first, then run `selected` with explicit file indexes, or `all` when every torrent file is intended.
 - The torrent workflow sends small documents through Telegram Public Bot API when possible, uses Telegram Local Bot API for larger documents, and splits oversized files into Telegram-safe raw binary parts.
 - `package-inspect.yml` creates an encrypted manifest for bot-side Package Browser flows. The bot should decrypt and delete the `.enc` manifest after reading it.
 - `package-repack.yml` uses manifest indexes and `rename_map_json`; newest-renamed-first ordering is bot-side Package Browser state and does not change the workflow contract.
-- Split torrent parts are not ZIP/RAR archives. They are named like `filename.ext.part001`, `filename.ext.part002`, and must be joined in order to restore the original file. Windows users can use [`tools/windows/amd4x-merge`](tools/windows/amd4x-merge) instead of typing the `copy /b` command manually.
+- Split torrent parts are not ZIP/RAR archives. They are named like `filename.ext.part001`, `filename.ext.part002`, and must be joined in order to restore the original file. Windows users can use [`tools/windows/ahmed-merge`](tools/windows/ahmed-merge) instead of typing the `copy /b` command manually.
 - TikTok support may depend on a third-party direct resolver and/or `yt-dlp`; platform behavior can change without repository changes.
 
 ## Workflow details
@@ -186,7 +186,7 @@ Optional user-side helper tools are available in [`tools/`](tools/).
 
 Current tool:
 
-- [`AMD4x Merge`](tools/windows/amd4x-merge/) — optional Windows Explorer context-menu helper for joining downloaded split parts such as `.part001` and `.001`.
+- [`Ahmed Merge`](tools/windows/ahmed-merge/) — optional Windows Explorer context-menu helper for joining downloaded split parts such as `.part001` and `.001`.
 
 These tools are optional. They do not change GitHub Actions workflows, Telegram upload behavior, repository secrets, runtime logic, or workflow inputs.
 
@@ -220,7 +220,7 @@ Known limitations:
 - Instagram, X/Twitter, and Reddit are handled by the generic workflow; they can also be processed by `video-compress.yml` when remote compression is required.
 - Music platforms that do not expose direct audio streams may rely on metadata fallback in `audio-media.yml`; the final match depends on source metadata and search result availability.
 - TikTok extraction depends on external platform behavior and may require fallback paths.
-- Torrent delivery is document-only and does not perform media conversion or Telegram/iPhone video compatibility preparation. Split torrent parts are raw binary chunks, not archives, and can be restored manually or with AMD4x Merge on Windows.
+- Torrent delivery is document-only and does not perform media conversion or Telegram/iPhone video compatibility preparation. Split torrent parts are raw binary chunks, not archives, and can be restored manually or with Ahmed Merge on Windows.
 - Package Browser ordering for renamed items is handled by the Telegram bot integration as part of the Package Inspector / Repacker flow; the workflows only receive the final selected indexes and rename map.
 
 ## License

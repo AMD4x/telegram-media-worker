@@ -367,6 +367,7 @@ jobs:
           safe_upload_filename() {
             local requested="${1:-}"
             local idx="${2:-file}"
+            local max_len="${3:-100}"
             local original_name=""
             local name=""
             local ext=""
@@ -396,14 +397,19 @@ jobs:
               fi
             fi
 
-            if [ "${#name}" -gt 100 ]; then
+            # Transliteration can leave just the extension for a non-Latin name.
+            if [ -n "${3:-}" ] && [ -n "$ext" ] && [ "$name" = "$ext" ]; then
+              name="torrent-document-${idx}.${ext}"
+            fi
+
+            if [ "${#name}" -gt "$max_len" ]; then
               base="${name%.*}"
               ext="${name##*.}"
 
-              if [ "$base" = "$name" ]; then
-                name="${name:0:100}"
+              if [ "$base" = "$name" ] || { [ -n "${3:-}" ] && [ "${#ext}" -ge "$((max_len - 1))" ]; }; then
+                name="${name:0:max_len}"
               else
-                max_base_len="$((100 - ${#ext} - 1))"
+                max_base_len="$((max_len - ${#ext} - 1))"
                 if [ "$max_base_len" -lt 1 ]; then
                   max_base_len=1
                 fi
@@ -748,11 +754,15 @@ jobs:
             start_local_bot_api
 
             api_base="http://127.0.0.1:8081/bot${TELEGRAM_TOKEN}"
+            # Reserve the widest suffix once so every part keeps the same base and extension.
+            local last_suffix part_base
+            last_suffix="$(printf '.part%03d' "$part_count")"
+            part_base="$(safe_upload_filename "$display_name" "$file_index" "$((100 - ${#last_suffix}))")"
             part_index="1"
 
             while [ "$part_index" -le "$part_count" ]; do
               skip_mib="$(( (part_index - 1) * SPLIT_PART_MIB ))"
-              part_name="$(safe_upload_filename "${display_name}.part$(printf "%03d" "$part_index")" "${file_index}-${part_index}")"
+              part_name="${part_base}.part$(printf "%03d" "$part_index")"
               part_path="$RUNNER_TEMP/${part_name}"
 
               rm -f "$part_path"

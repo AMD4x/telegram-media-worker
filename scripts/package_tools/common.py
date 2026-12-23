@@ -560,6 +560,8 @@ def telegram_send_split_document(ctx: TelegramContext, path: Path, display_name:
     part_bytes = split_part_mib * 1024 * 1024
     total = path.stat().st_size
     count = (total + part_bytes - 1) // part_bytes
+    # Shorten the name before adding the part number to preserve the ZIP extension.
+    part_base = sanitize_filename(display_name, "package", max_len=SAFE_MAX_NAME - len(f".part{count:03d}"))
     notice = (
         "📦 <b>Large GitHub Document</b>\n\n"
         f"The file is larger than Telegram single-file limit, so it will be sent in <b>{count} parts</b>.\n\n"
@@ -571,7 +573,7 @@ def telegram_send_split_document(ctx: TelegramContext, path: Path, display_name:
     ok_all = True
     with path.open("rb") as src:
         for index in range(1, count + 1):
-            part_name = sanitize_filename(f"{display_name}.part{index:03d}", f"package.part{index:03d}")
+            part_name = f"{part_base}.part{index:03d}"
             part_path = Path(env("RUNNER_TEMP", "/tmp")) / part_name
             with part_path.open("wb") as dst:
                 remaining = part_bytes

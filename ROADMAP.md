@@ -26,7 +26,7 @@ The Docker image rebuilds automatically when yt-dlp or Deno release updates.
   generic remote-media workflow handles document and ZIP output, while
   video-compress.yml has its own video/document/zip output modes.
 
-- AMD4x Merge is an optional user-side Windows restore helper only. It
+- Ahmed Merge is an optional user-side Windows restore helper only. It
   does not change workflow behavior, upload limits, secrets, or inputs.
 
 - All workflows are trigger-only via workflow_dispatch. There is no

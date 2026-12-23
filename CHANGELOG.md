@@ -5,6 +5,16 @@ All notable changes to this repository can be documented in this file.
 The format loosely follows "Keep a Changelog" style, with simple sections for Added, Changed, Fixed, and Security.
 
 
+## [Unreleased]
+
+### Changed
+
+- Renamed the optional Windows helper to [Ahmed Merge](tools/windows/ahmed-merge/). It uses Windows PowerShell 5.1 to join numbered parts, check for gaps, recognize common file signatures and clean up incomplete output when a merge stops.
+
+### Fixed
+
+- Preserve the original file extension when shortening long torrent and repacked ZIP names for split uploads. All parts share one base name.
+
 ## [v1.6.0] — 2026-06-21
 
 ### Security

@@ -147,10 +147,10 @@ If a ZIP is larger than the configured split size, the workflow:
 When split ZIP parts such as `.001`, `.002`, and `.003` are downloaded on Windows, users can optionally install:
 
 ```text
-tools/windows/amd4x-merge/install.reg
+tools/windows/ahmed-merge/install.reg
 ```
 
-AMD4x Merge adds a Windows Explorer context-menu action for joining ordered split parts locally. This is only a user-side restore helper and does not affect the workflow runtime.
+Ahmed Merge adds a Windows Explorer context-menu action for joining ordered split parts locally. This is only a user-side restore helper and does not affect the workflow runtime.
 
 ### Telegram send-mode selection
 
@@ -313,10 +313,10 @@ cat *.part??? > filename.ext
 Optional Windows helper:
 
 ```text
-tools/windows/amd4x-merge/
+tools/windows/ahmed-merge/
 ```
 
-AMD4x Merge can be used from the Windows right-click menu to join ordered split parts such as `.part001` and `.001`. It is a local restore helper only; it does not change torrent workflow behavior, upload limits, secrets, or inputs.
+Ahmed Merge can be used from the Windows right-click menu to join ordered split parts such as `.part001` and `.001`. It is a local restore helper only; it does not change torrent workflow behavior, upload limits, secrets, or inputs.
 
 ### Safety behavior
 

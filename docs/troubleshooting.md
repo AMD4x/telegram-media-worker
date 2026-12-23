@@ -185,9 +185,11 @@ Fixes:
 - download every part,
 - keep all parts in the same folder,
 - join them in order with `copy /b`,
-- or install the optional Windows helper in `tools/windows/amd4x-merge/` and right-click the first part.
+- or install the optional Windows helper in `tools/windows/ahmed-merge/` and right-click the first part.
 
-AMD4x Merge is only a local restore helper. It does not change workflow execution or Telegram upload limits.
+If Ahmed Merge reports a gap, download the missing part and check that all names share the same prefix and numbering format. Confirm the last part against the total shown in Telegram. If an output or `.tmp` file already exists, check that no merge is running and move the existing file aside before retrying.
+
+Ahmed Merge is only a local restore helper. It does not change workflow execution or Telegram upload limits.
 
 ## Direct document download produces HTML
 
