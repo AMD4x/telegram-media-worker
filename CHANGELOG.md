@@ -7,13 +7,29 @@ The format loosely follows "Keep a Changelog" style, with simple sections for Ad
 
 ## [Unreleased]
 
+## [v1.7.0] — 2026-12-23
+
+### Added
+
+- Added best-effort TLS intermediate certificate recovery for direct and intermediate HTTPS document downloads, including bounded issuer lookups and automated regression tests.
+- Added support for confirmation links and download forms when direct document URLs return intermediate HTML pages.
+
 ### Changed
 
-- Renamed the optional Windows helper to [Ahmed Merge](tools/windows/ahmed-merge/). It uses Windows PowerShell 5.1 to join numbered parts, check for gaps, recognize common file signatures and clean up incomplete output when a merge stops.
+- Renamed the optional Windows helper to [Ahmed Merge](tools/windows/ahmed-merge/). It uses Windows PowerShell 5.1 to join numbered parts, check for gaps between available parts, recognize common file signatures, and clean up incomplete output when a merge stops.
+- Users of the previous AMD4x Merge helper should run its own uninstaller before installing Ahmed Merge.
+- Network helper changes now trigger a worker image rebuild, and TLS regression tests run during the image build.
+- Updated the scripts guide, troubleshooting notes, supported platforms, and Windows helper documentation.
 
 ### Fixed
 
+- Fixed garbled Arabic document filenames in download headers.
 - Preserve the original file extension when shortening long torrent and repacked ZIP names for split uploads. All parts share one base name.
+
+### Security
+
+- The TLS recovery path validates intermediary certificates against existing trusted roots and keeps hostname and certificate verification enabled; no custom curl trust or proxy policy is overridden.
+- Recovery applies bounded issuer fetching, public-target checks, guarded redirects, and verified HTTPS for recovered downloads. Existing successful download paths remain unchanged.
 
 ## [v1.6.0] — 2026-06-21
 
